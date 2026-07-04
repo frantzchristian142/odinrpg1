@@ -44,7 +44,7 @@ melee_attack :: proc(e: ^Entity){
 		}
 	}
 	log.info("melee action")
-	e.attack_range_tiles = 0
+	clear(&e.attack_range_tiles)
 	action_taken(e)		
 }
 

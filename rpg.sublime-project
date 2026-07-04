@@ -14,7 +14,10 @@
 			"path": "C:\\Odin\\vendor\\raylib",
 		},
 		{
-			"path": "C:\\code\\snake"
+			"path": "C:\\code\\snake",
+		},
+		{
+			"path": "C:\\ruby"
 		},
 	],
 	"build_systems":

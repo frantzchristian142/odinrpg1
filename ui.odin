@@ -126,4 +126,3 @@ ui_set_text_in_center :: proc(font: rl.Font, button: UI_Button ) -> rl.Vector2{
 	return start_pos
 }
 
-

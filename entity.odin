@@ -1,3 +1,5 @@
+#+feature dynamic-literals
+
 package rpg
 
 import rl "vendor:raylib"
@@ -23,8 +25,10 @@ Entity :: struct {
 	
 	//every entity will be melee
 	skill_list: [dynamic]Skill,
+	active_skill: ^Skill,
 	attack_type: Attack_Type `json:"-"`,
-	attack_range_tiles: [8]rl.Vector2 `json:"-"`, 
+	attack_range_tiles: [dynamic; MAP_WIDTH * MAP_HEIGHT]rl.Vector2 `json:"-"`, 
+	attack_range_rect: rl.Rectangle,
 	attack_target: ^Entity `json:"-"`, 
 	aggro_target: ^Entity `json:"-"`, 
 
@@ -59,7 +63,7 @@ check_entity_in_direction :: proc(next_pos: rl.Vector2, e: ^Entity) -> (bool, ^E
 
 check_melee_range :: proc(e: ^Entity){
 	//check 8 surrounding tiles, if type is player then switch to attack state
-	 attack_range_tiles := [8]rl.Vector2{
+	 attack_range_tiles := [dynamic; MAP_WIDTH * MAP_HEIGHT]rl.Vector2{
 		{e.pos.x - CELL_SIZE, e.pos.y}, //left
 		{e.pos.x + CELL_SIZE, e.pos.y}, //right
 		{e.pos.x, e.pos.y + CELL_SIZE}, //down
@@ -91,7 +95,7 @@ check_melee_range :: proc(e: ^Entity){
 do_damage :: proc(attacking_e, damaged_e: ^Entity){
 	log.info(damaged_e.health)
 	if damaged_e.entity_type != .Static{
-		damaged_e.health -= attacking_e.damage
+		damaged_e.health -= attacking_e.active_skill.damage
 		log.info(damaged_e.health)
 	}
 }
@@ -109,7 +113,7 @@ handle_entity :: proc(e: ^Entity){
 
 	}
 	if e.health <= 0 && e.entity_type != .Static{
-		unordered_remove(&entities, e.id)
+		ordered_remove(&entities, e.id)
 	}
 }
 
@@ -117,8 +121,19 @@ handle_entity :: proc(e: ^Entity){
 handle_player :: proc(e: ^Entity){
 	if turn.entity_type == .Player{	
 		e.entity_state = .Moving
-		//check_melee_range(e)
-		handle_player_input()
+
+		if e.active_skill != nil{
+			e.entity_state = .Attacking
+		}
+		else if e.entity_state == .Moving{
+			handle_player_input()
+		}
+
+		if e.entity_state == .Attacking{
+			if e.active_skill != nil{
+				use_skill()
+			}
+		}
 	}
 }
 
@@ -187,4 +202,10 @@ add_entity :: proc(e: Entity){
 
 remove_entity :: proc(index: int){
 	unordered_remove(&entities, index)
+}
+
+entity_rect :: proc(e: Entity) -> rl.Rectangle{
+	return rl.Rectangle{
+		e.pos.x, e.pos.y, f32(e.texture.width), f32(e.texture.height)
+	}
 }

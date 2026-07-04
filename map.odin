@@ -23,6 +23,21 @@ calc_tile_rect :: proc(x, y: int) -> rl.Rectangle{
 		CELL_SIZE, CELL_SIZE
 	}
 }
+get_surrounding_tiles :: proc(start_pos: rl.Vector2) -> [dynamic; MAP_WIDTH * MAP_HEIGHT]rl.Vector2{
+	offset := f32(CELL_SIZE)
+	surrounding_tiles := [dynamic; MAP_WIDTH * MAP_HEIGHT]rl.Vector2{
+		 {start_pos.x, start_pos.y - offset},
+		 {start_pos.x, start_pos.y + offset},
+		 {start_pos.x - offset, start_pos.y} ,
+		 {start_pos.x + offset, start_pos.y} ,
+		 {start_pos.x - offset, start_pos.y - offset} ,
+		 {start_pos.x + offset, start_pos.y - offset},
+		 {start_pos.x - offset, start_pos.y + offset} ,
+		 {start_pos.x + offset, start_pos.y + offset},
+	}
+
+	return surrounding_tiles
+}
 
 get_attack_range_tiles :: proc(start_pos: rl.Vector2, dir: Direction, tiles_from_start: int) -> rl.Vector2{
 	tile: rl.Vector2

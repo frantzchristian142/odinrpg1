@@ -121,6 +121,7 @@ main :: proc(){
 	}
 
 	turn = active_entities[0]
+	turn.entity_state = .Moving
 
 	for !rl.WindowShouldClose(){
 		dt = rl.GetFrameTime()
@@ -137,16 +138,16 @@ main :: proc(){
 			handle_entity(&entity)
 		}
 
-		player = entities[0]
+		//player = entities[0]
 
 		ui_update_button(&save_button)
 		ui_update_button(&load_button)
 		ui_update_button(&reset_button)
 
-		for &skill in turn.skill_list{
-			ui_update_button(&skill.button)
-		}
-
+		// for &skill in turn.skill_list{
+		// 	ui_update_button(&skill.button)
+		// }
+		update_skill_list(turn)
 		rl.BeginDrawing()
 		rl.BeginMode2D(camera)
 
@@ -168,7 +169,12 @@ main :: proc(){
 
 		for skill in turn.skill_list{
 			ui_draw_button(skill.button)
-			log.info(skill.button.pos)
+		}
+
+		if turn.active_skill != nil{
+			for pos in turn.active_skill.range{
+				rl.DrawTextureV(tile_texture, pos, HOVERED_COLOR)
+			}	
 		}
 
 		in_editing_mode(hovered_tile)		
@@ -223,7 +229,7 @@ draw_selected_entity_information :: proc(e: ^Entity){
 select_entity :: proc(){
 	mp := rl.GetScreenToWorld2D(rl.GetMousePosition(), camera)
 
-	if rl.IsMouseButtonPressed(.LEFT){
+	if rl.IsMouseButtonPressed(.LEFT) && turn.entity_state != .Attacking{
 		if rl.CheckCollisionPointRec(mp, hovered_tile.rect){
 			selected_entity = get_entity_from_array(hovered_tile)
 		}
@@ -376,6 +382,5 @@ reset_level :: proc(){
 	turn = active_entities[0]
 	wait_for_spacebar = false
 }
-
 
 
