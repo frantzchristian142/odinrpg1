@@ -343,6 +343,7 @@ load_textures :: proc(){
 	player_texture = rl.LoadTexture("player.png")
 	enemy_texture = rl.LoadTexture("enemy.png")
 	hill_texture = rl.LoadTexture("hill.png")
+	dead_texture = rl.LoadTexture("dead.png")
 	
 	tile_texture= rl.LoadTexture("tile.png")
 	button_texture = rl.LoadTexture("button.png")

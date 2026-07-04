@@ -24,6 +24,7 @@ MAP_OFFSET :: 20
 player_texture : rl.Texture2D
 enemy_texture: rl.Texture2D
 hill_texture: rl.Texture2D
+dead_texture : rl.Texture2D
 
 tile_texture: rl.Texture2D
 button_texture: rl.Texture2D

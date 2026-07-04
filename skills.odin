@@ -55,20 +55,7 @@ set_entity_skill :: proc(e: ^Entity, skill_name: cstring){
 	append(&e.skill_list, skill_to_add)
 }
 
-use_skill :: proc(){
-	mp := rl.GetScreenToWorld2D(rl.GetMousePosition(), camera)
 
-	if rl.IsMouseButtonPressed(.LEFT){
-
-		for &e in entities{
-			if rl.CheckCollisionPointRec(mp, entity_rect(e)){
-				do_damage(turn, &e)
-				log.info("use skill")
-				break
-			}
-		}
-	}
-}
 
 update_skill_list :: proc(owner: ^Entity){
 	mp := rl.GetScreenToWorld2D(rl.GetMousePosition(),camera)

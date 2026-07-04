@@ -44,6 +44,7 @@ Entity_Type :: enum {
 	Player,
 	Enemy,
 	Static,
+	Dead,
 }
 
 
@@ -63,23 +64,14 @@ check_entity_in_direction :: proc(next_pos: rl.Vector2, e: ^Entity) -> (bool, ^E
 
 check_melee_range :: proc(e: ^Entity){
 	//check 8 surrounding tiles, if type is player then switch to attack state
-	 attack_range_tiles := [dynamic; MAP_WIDTH * MAP_HEIGHT]rl.Vector2{
-		{e.pos.x - CELL_SIZE, e.pos.y}, //left
-		{e.pos.x + CELL_SIZE, e.pos.y}, //right
-		{e.pos.x, e.pos.y + CELL_SIZE}, //down
-		{e.pos.x, e.pos.y - CELL_SIZE}, //up
-		{e.pos.x - CELL_SIZE, e.pos.y - CELL_SIZE}, //ul
-		{e.pos.x - CELL_SIZE, e.pos.y + CELL_SIZE}, //dl
-		{e.pos.x + CELL_SIZE, e.pos.y - CELL_SIZE}, //ur
-		{e.pos.x + CELL_SIZE, e.pos.y + CELL_SIZE}, //dr
-	}
-	e.attack_range_tiles = attack_range_tiles
+	e.attack_range_tiles = get_surrounding_tiles(e.pos)
 
 	for &entity_in_range in entities{
 		for tile in e.attack_range_tiles{
 			loop: if entity_in_range.pos == tile && entity_in_range.entity_type == .Player{
 				e.attack_target = &entity_in_range
 				e.aggro_target = nil
+				e.active_skill = &all_skills["melee"]
 				e.entity_state = .Attacking
 				return
 			}else{
@@ -109,11 +101,19 @@ handle_entity :: proc(e: ^Entity){
 			case .Enemy:
 				handle_enemy()
 			case .Static:
+			case .Dead:
 		}
 
 	}
 	if e.health <= 0 && e.entity_type != .Static{
-		ordered_remove(&entities, e.id)
+		e.entity_type = .Dead
+		e.texture = dead_texture
+	}
+
+	for e, idx in active_entities{
+		if e.entity_type == .Dead{
+			unordered_remove(&active_entities, idx)
+		}
 	}
 }
 

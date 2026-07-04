@@ -29,21 +29,38 @@ next_turn :: proc(){
 	}
 }
 
+use_skill :: proc(){
+	mp := rl.GetScreenToWorld2D(rl.GetMousePosition(), camera)
+
+	if rl.IsMouseButtonPressed(.LEFT){
+
+		for &e in entities{
+			if rl.CheckCollisionPointRec(mp, entity_rect(e)){
+				do_damage(turn, &e)
+				log.info("use skill")
+				action_taken(turn)
+				turn.active_skill = nil
+				break
+			}
+		}
+	}
+}
+
 melee_attack :: proc(e: ^Entity){
 
 	stopwatch: time.Stopwatch
 	time.stopwatch_start(&stopwatch)
 	timer_duration := 1 * time.Second
-	log.info("asdf")
+	log.info("melee attack")
 	for{
 		duration := time.stopwatch_duration(stopwatch)
 
 		if duration >= timer_duration{
 			do_damage(e, e.attack_target)
+			log.info(e.damage)
 			break
 		}
 	}
-	log.info("melee action")
 	clear(&e.attack_range_tiles)
 	action_taken(e)		
 }
